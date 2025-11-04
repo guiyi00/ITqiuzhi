@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记录工作经历 - 职业发展模拟器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#7c3aed',
+                        accent: '#8b5cf6',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        dark: '#1e293b',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .card-hover {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            }
+            .btn-hover {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .btn-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            }
+            .form-input:focus {
+                border-color: #4f46e5;
+                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center text-primary font-bold text-xl">
+                        <div class="p-2 rounded-full bg-primary/10 mr-2">
+                            <i class="fa fa-rocket text-primary"></i>
+                        </div>
+                        职业发展模拟器
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600">欢迎您，{{ user_name }}</span>
+                    <a href="/job_analysis" class="btn-hover px-4 py-2 bg-accent text-white rounded-md">
+                        <i class="fa fa-line-chart mr-1"></i> 职业分析
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden card-shadow">
+            <div class="gradient-bg text-white px-6 py-4">
+                <h2 class="text-xl font-bold">记录您的工作体验</h2>
+            </div>
+            <div class="p-6">
+                {% if experience %}
+                <div class="mb-6 p-4 bg-blue-50 rounded-lg card-hover">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">{{ experience[7] }} - {{ experience[8] }}</h3>
+                    <div class="flex items-center space-x-4 text-gray-600">
+                        <p class="flex items-center"><i class="fa fa-calendar-o mr-1"></i> 开始日期: {{ experience[2] }}</p>
+                        <p class="flex items-center"><i class="fa fa-building mr-1"></i> {{ experience[7] }}</p>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-gray-600 mb-1"><i class="fa fa-tags mr-1"></i> 岗位技能要求:</p>
+                        <div class="flex flex-wrap gap-2 mt-1">
+                            {% for skill in experience[9].split(',') %}
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full">
+                                {{ skill.strip() }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" class="space-y-6">
+                    <div>
+                        <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">结束日期 <span class="text-danger">*</span></label>
+                        <input type="date" id="end_date" name="end_date" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                    </div>
+
+                    <div>
+                        <label for="satisfaction" class="block text-sm font-medium text-gray-700 mb-1">工作满意度 <span class="text-danger">*</span></label>
+                        <div class="flex items-center space-x-4">
+                            {% for rating in range(1, 6) %}
+                            <label class="flex flex-col items-center cursor-pointer transition-transform hover:scale-105">
+                                <input type="radio" name="satisfaction" value="{{ rating }}" required 
+                                       class="hidden peer" {% if rating == 4 %}checked{% endif %}>
+                                <span class="flex justify-center items-center w-12 h-12 rounded-full border-2 border-gray-300 peer-checked:border-primary peer-checked:bg-blue-50 mb-1 transition-all">
+                                    <i class="fa fa-star text-2xl text-gray-400 peer-checked:text-primary"></i>
+                                </span>
+                                <span class="text-sm text-gray-600">{{ rating }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="performance" class="block text-sm font-medium text-gray-700 mb-1">工作绩效 <span class="text-danger">*</span></label>
+                        <div class="flex items-center space-x-4">
+                            {% for rating in range(1, 6) %}
+                            <label class="flex flex-col items-center cursor-pointer transition-transform hover:scale-105">
+                                <input type="radio" name="performance" value="{{ rating }}" required 
+                                       class="hidden peer" {% if rating == 4 %}checked{% endif %}>
+                                <span class="flex justify-center items-center w-12 h-12 rounded-full border-2 border-gray-300 peer-checked:border-success peer-checked:bg-green-50 mb-1 transition-all">
+                                    <i class="fa fa-trophy text-2xl text-gray-400 peer-checked:text-success"></i>
+                                </span>
+                                <span class="text-sm text-gray-600">{{ rating }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="skills_used" class="block text-sm font-medium text-gray-700 mb-1">主要使用的技能</label>
+                        <textarea id="skills_used" name="skills_used" rows="2" placeholder="列出您在这个岗位中使用的主要技能，用逗号分隔"
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">{{ experience[9] }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="challenges" class="block text-sm font-medium text-gray-700 mb-1">面临的挑战</label>
+                        <textarea id="challenges" name="challenges" rows="3" placeholder="描述您在工作中遇到的主要挑战"
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="achievements" class="block text-sm font-medium text-gray-700 mb-1">取得的成就</label>
+                        <textarea id="achievements" name="achievements" rows="3" placeholder="描述您在工作中取得的主要成就"
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"></textarea>
+                    </div>
+
+                    <div class="flex justify-end space-x-4 pt-4">
+                        <a href="/" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium btn-hover flex items-center justify-center">
+                            <i class="fa fa-arrow-left mr-2"></i> 返回首页
+                        </a>
+                        <button type="submit" class="px-6 py-3 bg-primary text-white rounded-lg font-medium btn-hover flex items-center justify-center">
+                            <i class="fa fa-check mr-2"></i> 完成记录
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="text-center py-8 text-gray-600">
+                    <i class="fa fa-exclamation-circle text-4xl mb-4 text-warning"></i>
+                    <p>找不到该工作经历信息</p>
+                    <a href="/" class="inline-block mt-4 px-4 py-2 bg-primary text-white rounded-md btn-hover">
+                        返回首页
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="mb-4">
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent inline-block">
+                        职业发展模拟器
+                    </h3>
+                </div>
+                <p class="mb-3">{{ user_name }}的IT职业探索之旅</p>
+                <div class="flex justify-center space-x-4 mb-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-github text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-linkedin text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-twitter text-xl"></i></a>
+                </div>
+                <p class="text-gray-400 text-sm">© 2024 职业发展模拟器 - 让职业选择更智能</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 自动设置结束日期为今天
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('end_date').value = today;
+        });
+
+        // 为表单添加验证和动画效果
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // 显示提交中状态
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 保存中...';
+        });
+
+        // 为所有输入框添加交互效果
+        document.querySelectorAll('input, textarea').forEach(input => {
+            input.classList.add('transition-all', 'duration-300');
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('scale-[1.02]');
+                this.parentElement.style.transition = 'all 0.3s ease';
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('scale-[1.02]');
+            });
+        });
+
+        // 按钮交互效果增强
+        document.querySelectorAll('button, a.btn-hover').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'translateY(1px)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'translateY(-2px)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
